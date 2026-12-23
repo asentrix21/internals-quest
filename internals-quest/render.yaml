@@ -1,0 +1,13 @@
+# Render Blueprint: free static site, no server to keep awake
+services:
+  - type: web
+    name: internals-quest
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      # set these in the Render dashboard; Vite bakes them in at build time
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false

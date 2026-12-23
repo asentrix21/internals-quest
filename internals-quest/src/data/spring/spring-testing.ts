@@ -1,0 +1,66 @@
+import type { Level } from '../../types.ts'
+
+export const levels: Level[] = [
+  {
+    id: 'spring-junit5',
+    track: 'spring',
+    module: 'spring-testing',
+    title: 'JUnit 5 essentials',
+    blurb: 'Lifecycle, assertions, parameterized tests and the extension model Spring plugs into',
+    lesson: [
+      'JUnit 5 = the **Platform** (launches engines) + **Jupiter** (the `@Test` model). JUnit 4 tests need the Vintage engine.',
+      '- A **new test-class instance per test method**, so `@BeforeAll`/`@AfterAll` must be `static` unless `@TestInstance(PER_CLASS)`.',
+      '- Order: `@BeforeAll` → (`@BeforeEach` outer→inner → test → `@AfterEach` inner→outer) per test → `@AfterAll`.',
+      '- The first failing assert ends the test; `assertAll` reports every failure. `assertThrows` accepts subclasses.',
+      '- `@ParameterizedTest` + `@CsvSource`/`@MethodSource`/`@NullSource`: each input is its own test with its own lifecycle.',
+      '- Extensions are the only hook: `@SpringBootTest` and friends carry `@ExtendWith(SpringExtension.class)` for you.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'spring-mockito',
+    track: 'spring',
+    module: 'spring-testing',
+    title: 'Mockito: mocks, spies and @MockitoBean',
+    blurb: 'Stub, verify and capture with Mockito, and swap beans in a Spring context with @MockitoBean',
+    lesson: [
+      'A **mock** fakes every method (returns 0/false/null/empty); a **spy** wraps a real object and runs real code unless stubbed.',
+      '- `when(m.call()).thenReturn(x)` invokes the call first; on spies and `void` methods use `doReturn(x).when(spy).call()`.',
+      '- `verify(m).save(o)` means exactly once; `times(n)`, `never()`, `ArgumentCaptor` for complex arguments.',
+      '- If one argument is a matcher, all must be (`eq(...)`). `any()` matches null, `anyString()` does not.',
+      '- `MockitoExtension` uses **strict stubs**: an unused or mismatched stubbing fails with `UnnecessaryStubbingException`.',
+      '- `@MockitoBean` (Spring 6.2) replaces a bean in the context and resets after each test; Boot `@MockBean` is deprecated since 3.4.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'spring-slice-tests',
+    track: 'spring',
+    module: 'spring-testing',
+    title: 'Slice tests: @WebMvcTest & @DataJpaTest',
+    blurb: 'Boot only one layer, roll back by default, and keep the context cache warm',
+    lesson: [
+      '`@WebMvcTest`: controllers, advice, converters, filters, security + `MockMvc`. No services or repositories: mock them with `@MockitoBean`.',
+      '- `@DataJpaTest`: entities, repositories, `TestEntityManager`, migrations; each test is `@Transactional` and **rolled back**.',
+      '- The test transaction starts before `@BeforeEach`. A rollback may skip the flush, so call `flush()` when testing constraints.',
+      '- Boot 3.4+: `@AutoConfigureTestDatabase` swaps in an embedded DB unless the DataSource is a test DB (Testcontainers, `@DynamicPropertySource`).',
+      '- Contexts are cached by configuration; a new `@MockitoBean`, property, profile or `@Import` means a new boot.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'spring-testcontainers',
+    track: 'spring',
+    module: 'spring-testing',
+    title: 'Testcontainers',
+    blurb: 'Run tests against real PostgreSQL in Docker, wired into Spring with @ServiceConnection',
+    lesson: [
+      'Testcontainers starts real services in Docker on **random ports** and removes them afterwards (the Ryuk reaper).',
+      '- `@Testcontainers` + `@Container`: a static field is started once per class, an instance field once per test.',
+      '- `@ServiceConnection` (Boot 3.1+) registers `ConnectionDetails` from the container; `@DynamicPropertySource` sets properties lazily.',
+      '- Stopping a container per class while Spring caches the context = stale URL. Use a **singleton** container or a `@Bean` container.',
+      '- One container is still shared state: keep rollback or cleanup between tests. Pin the production image tag.',
+    ],
+    quizSize: 5,
+  },
+]

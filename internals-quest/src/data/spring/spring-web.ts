@@ -1,0 +1,66 @@
+import type { Level } from '../../types.ts'
+
+export const levels: Level[] = [
+  {
+    id: 'spring-dispatcher-servlet',
+    track: 'spring',
+    module: 'spring-web',
+    title: 'Request lifecycle & DispatcherServlet',
+    blurb: 'Follow one request from Tomcat through HandlerMapping, argument resolvers and converters back out',
+    lesson: [
+      'Every request goes through one front-controller servlet, `DispatcherServlet`, after the servlet filters.',
+      '- `HandlerMapping` picks the controller method; `HandlerAdapter` resolves arguments, invokes it and handles the return value.',
+      '- `@RestController` = `@Controller` + `@ResponseBody`: return values go through an `HttpMessageConverter` (Jackson for JSON), not a view.',
+      '- Path matched but wrong method → **405**; unreadable Content-Type → **415**; nothing satisfies `Accept` → **406**.',
+      '- Controllers are singletons called by many Tomcat threads at once: no per-request state in fields.',
+      '- Spring 6: `jakarta.servlet`, and `/orders/` no longer matches `/orders` (trailing-slash match is off).',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'spring-binding-validation',
+    track: 'spring',
+    module: 'spring-web',
+    title: 'Binding & validation',
+    blurb: 'How request data becomes typed arguments, and when @Valid turns bad input into a 400',
+    lesson: [
+      'Declare typed parameters; argument resolvers convert and bind them before your method runs.',
+      '- `@PathVariable`/`@RequestParam` use type conversion: missing or unconvertible values → 400.',
+      '- `@RequestBody` → Jackson via `HttpMessageConverter`; `@ModelAttribute` → `WebDataBinder` on form/query fields.',
+      '- Validation only runs with `@Valid`/`@Validated`; failure → `MethodArgumentNotValidException` (400), unless a `BindingResult` follows.',
+      '- Spring 6.1+: constraints on simple params (`@Max(50) int size`) are checked built in → `HandlerMethodValidationException`.',
+      '- Traps: primitives default to 0 when a field is missing, nested objects need `@Valid`, Boot needs `spring-boot-starter-validation`.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'spring-exception-handling',
+    track: 'spring',
+    module: 'spring-web',
+    title: 'Exception handling & ProblemDetail',
+    blurb: 'How @ExceptionHandler, @ControllerAdvice and ProblemDetail turn exceptions into consistent error responses',
+    lesson: [
+      'Exceptions inside `DispatcherServlet` go to `HandlerExceptionResolver`s: `@ExceptionHandler` first, then `@ResponseStatus`, then Spring defaults.',
+      '- Local `@ExceptionHandler` beats advice. Across advice beans, the first in `@Order` with *any* match wins; inside one, the closest type wins.',
+      '- A catch-all `RuntimeException` handler also catches Spring\'s own 400s (bad JSON, type mismatch) and turns them into 500s.',
+      '- `ProblemDetail` (Spring 6) → `application/problem+json`; extend `ResponseEntityExceptionHandler` to get it for all MVC exceptions.',
+      '- Unresolved exceptions and filter exceptions skip your advice and land on Boot\'s `/error`, which hides the message by default.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'spring-filters-interceptors',
+    track: 'spring',
+    module: 'spring-web',
+    title: 'Filters vs interceptors',
+    blurb: 'Servlet filters wrap the whole request; HandlerInterceptors run around the chosen controller method',
+    lesson: [
+      'A servlet `Filter` wraps `DispatcherServlet`; a `HandlerInterceptor` runs inside it, after the handler is chosen.',
+      '- Filters see every URL and can wrap request/response; forget `chain.doFilter` and the request just ends.',
+      '- Interceptors: `preHandle` in order (`false` stops), `postHandle` and `afterCompletion` in reverse; they see the `HandlerMethod`.',
+      '- `postHandle` is too late to change a `@ResponseBody` response; `afterCompletion` gets `ex == null` if an `@ExceptionHandler` handled it.',
+      '- Exceptions in `preHandle` reach `@ControllerAdvice`; exceptions in filters do not. Spring Security is one filter: `FilterChainProxy`.',
+    ],
+    quizSize: 5,
+  },
+]

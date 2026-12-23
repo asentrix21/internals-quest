@@ -1,0 +1,68 @@
+import type { Level } from '../../types.ts'
+
+export const levels: Level[] = [
+  {
+    id: 'ds-hashing',
+    track: 'ds',
+    module: 'ds-arrays',
+    title: 'Hash map & set patterns',
+    blurb: 'Turn a nested-loop search into one pass with a map or set',
+    lesson: [
+      'A `HashMap` or `HashSet` answers “seen this?” in O(1) average, trading O(n) memory for time.',
+      '- **Counting**: `map.merge(x, 1, Integer::sum)`.',
+      '- **Seen-set**: `if (!seen.add(x))` means x is a repeat.',
+      '- **Complement**: check `target - x` first, then store x, so nothing pairs with itself.',
+      '- **Grouping**: `computeIfAbsent(key, k -> new ArrayList<>()).add(item)` with a canonical key.',
+      '- Small alphabets: `int[26]` beats a map. Never use an array as a map key.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'ds-prefix-sums',
+    track: 'ds',
+    module: 'ds-arrays',
+    title: 'Prefix sums',
+    blurb: 'Answer range sums in O(1) and count subarrays with a target sum',
+    lesson: [
+      '`prefix[i]` is the sum of the first i elements; build it once in O(n).',
+      '- Sum of `nums[l..r]` = `prefix[r + 1] - prefix[l]` (length n + 1, leading 0).',
+      '- Subarrays with sum k: count earlier prefixes equal to `sum - k` in a `HashMap`, seeded with `{0: 1}`.',
+      '- Works with negative numbers, where sliding window fails.',
+      '- Same trick with products: Product of Array Except Self = prefix product × suffix product.',
+      '- Use `long` when totals can pass about 2.1 billion.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'ds-two-pointers',
+    track: 'ds',
+    module: 'ds-arrays',
+    title: 'Two pointers',
+    blurb: 'Walk a sorted array from both ends, or filter one in place',
+    lesson: [
+      'Two indices move through the array so each step rules out candidates for good.',
+      '- **Opposite ends** (sorted input): sum too big → `r--`; too small → `l++`. O(n).',
+      '- **Read/write**: `read` scans everything; `nums[write++] = nums[read]` keeps what passes. O(1) space.',
+      '- **3Sum**: sort, fix i, two-pointer the rest; skip `nums[i] == nums[i - 1]`.',
+      '- Loop `while (l < r)` when the two elements must be different.',
+      '- Need original indices on unsorted input? Use a hash map instead.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'ds-sliding-window',
+    track: 'ds',
+    module: 'ds-arrays',
+    title: 'Sliding window',
+    blurb: 'Grow and shrink a contiguous window in one O(n) pass',
+    lesson: [
+      'Keep a window `[left, right]` and update its state as elements enter and leave, instead of recomputing each range.',
+      '- **Fixed** size k: add `nums[right]`, remove `nums[right - k]` once `right >= k`.',
+      '- **Variable**: grow `right`; `while` the window breaks the rule, shrink `left`.',
+      '- Longest: record after shrinking. Shortest: record inside the shrink loop.',
+      '- Track counts in `int[128]` or a map, plus a `missing` counter for O(1) validity checks.',
+      '- O(n) because `left` and `right` each move forward at most n times. Needs a monotonic rule (no negatives in sums).',
+    ],
+    quizSize: 5,
+  },
+]

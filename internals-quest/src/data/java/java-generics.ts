@@ -1,0 +1,67 @@
+import type { Level } from '../../types.ts'
+
+export const levels: Level[] = [
+  {
+    id: 'java-type-erasure',
+    track: 'java',
+    module: 'java-generics',
+    title: 'Generics & type erasure',
+    blurb: 'Explain what generics check at compile time and what the JVM never sees',
+    lesson: [
+      'Generics are a compile-time feature: the compiler checks types, then **erases** them to their bounds and inserts casts.',
+      '- At runtime `List<String>` and `List<Integer>` are the same `ArrayList` class.',
+      '- Erasure forbids `new T()`, `new T[n]`, `instanceof List<String>` on an `Object`, and static fields of type `T`.',
+      '- The compiler adds **bridge methods** so overriding still works after erasure.',
+      '- Raw types switch checks off and cause **heap pollution**: the `ClassCastException` appears later, at a read.',
+      '- Generic types in declarations survive, which is how `TypeReference<List<Order>>` works.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'java-wildcards',
+    track: 'java',
+    module: 'java-generics',
+    title: 'Wildcards & PECS',
+    blurb: 'Write generic signatures that accept the lists callers actually have',
+    lesson: [
+      'Generics are **invariant**: `List<Integer>` is not a `List<Number>`, or you could add a `Double` to a list of integers.',
+      '- `? extends T`: a producer. You read `T` out and cannot add.',
+      '- `? super T`: a consumer. You add `T` in and read back `Object`.',
+      '- **PECS**: Producer `extends`, Consumer `super`, as in `Collections.copy(List<? super T>, List<? extends T>)`.',
+      '- Arrays are **covariant** and check stores at runtime, throwing `ArrayStoreException`.',
+      '- Use wildcards in parameters, not return types. Use `List<?>` for read-only “any list”.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'java-exceptions',
+    track: 'java',
+    module: 'java-generics',
+    title: 'Checked vs unchecked exceptions',
+    blurb: 'Know which exceptions the compiler forces on you and how to wrap them',
+    lesson: [
+      'Checked exceptions extend `Exception` but not `RuntimeException`; the compiler forces you to catch or declare them.',
+      '- `RuntimeException` and `Error` are unchecked. The distinction exists only in the compiler, not the JVM.',
+      '- When translating, always pass the cause: `new ReportLoadException(id, e)`.',
+      '- Lambdas for `Function` or `Consumer` cannot throw checked exceptions; wrap in `UncheckedIOException` or use a loop.',
+      '- Spring translates `SQLException` into unchecked `DataAccessException`, and `@Transactional` rolls back only on unchecked by default.',
+      '- The cost is the stack trace captured at construction, not the `throw`.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'java-try-resources',
+    track: 'java',
+    module: 'java-generics',
+    title: 'try-with-resources & exception design',
+    blurb: 'Close resources safely and design exceptions that surface once with context',
+    lesson: [
+      'try-with-resources closes every `AutoCloseable` in reverse order, whether the block completes or throws.',
+      '- If the body and `close()` both throw, the close failure is attached with `addSuppressed`; read it via `getSuppressed()`.',
+      '- A `return` in `finally` overrides the `try`’s result and discards any pending exception.',
+      '- Give recoverable failures their own unchecked types carrying data, such as `OrderNotFoundException(orderId)`.',
+      '- Catch specific types, not `Exception`. Handle and log, or wrap and rethrow; log once at the boundary.',
+    ],
+    quizSize: 5,
+  },
+]

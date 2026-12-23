@@ -1,0 +1,67 @@
+import type { Level } from '../../types.ts'
+
+export const levels: Level[] = [
+  {
+    id: 'java-lambdas',
+    track: 'java',
+    module: 'java-functional',
+    title: 'Lambdas & functional interfaces',
+    blurb: 'Pick the right functional interface and explain what a lambda compiles to',
+    lesson: [
+      'A lambda is the body of the one abstract method of a **functional interface**.',
+      '- Core shapes: `Function<T, R>`, `Supplier<T>`, `Consumer<T>`, `Predicate<T>`, `BiFunction<T, U, R>`; primitive versions avoid boxing.',
+      '- Method references: static `Integer::parseInt`, bound `cache::get`, unbound `String::length`, constructor `ArrayList::new`.',
+      '- Captured locals must be **effectively final**: the lambda stores a copy.',
+      '- Compiled to a private `lambda$...` method plus `invokedynamic`; no `Outer$1.class`.',
+      '- `this` in a lambda is the enclosing object; in an anonymous class it is the anonymous object.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'java-streams',
+    track: 'java',
+    module: 'java-functional',
+    title: 'Streams: laziness & pipelines',
+    blurb: 'Predict what a stream pipeline runs, in what order, and when parallel hurts',
+    lesson: [
+      'A stream is a lazy pipeline: nothing runs until the **terminal** operation.',
+      '- Intermediate ops (`filter`, `map`, `sorted`) return a stream; terminal ops (`toList`, `sum`, `findFirst`) run it.',
+      '- Elements flow **one at a time** through all stages, so `findFirst` and `anyMatch` short-circuit.',
+      '- Stateful ops like `sorted` and `distinct` buffer input; a stream is **single use**.',
+      '- Use `mapToInt` / `IntStream` to avoid boxing.',
+      '- `parallel()` runs on the shared `ForkJoinPool.commonPool()`: never for blocking I/O or shared state.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'java-collectors',
+    track: 'java',
+    module: 'java-functional',
+    title: 'Collectors & grouping',
+    blurb: 'Turn streams into maps, counts and reports without surprise exceptions',
+    lesson: [
+      '`collect` folds a stream into a container using a **Collector**: supplier, accumulator, combiner, finisher.',
+      '- `toMap` throws on duplicate keys and null values; pass a merge function to choose a winner.',
+      '- `groupingBy(f, downstream)`: `counting()`, `mapping(...)`, `summingLong(...)`; defaults to a `HashMap` of lists.',
+      '- `partitioningBy` always has both `true` and `false` keys.',
+      '- `stream.toList()` is unmodifiable; `Collectors.toList()` makes no promise; `toCollection(ArrayList::new)` is explicit.',
+      '- `joining(", ", "[", "]")` for strings; `teeing` for two results in one pass.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'java-optional',
+    track: 'java',
+    module: 'java-functional',
+    title: 'Optional, used well',
+    blurb: 'Use Optional where it helps and avoid the patterns reviewers reject',
+    lesson: [
+      '`Optional<T>` is a **return type** saying "there may be no result". It is not a general null replacement.',
+      '- Chain with `map`, `flatMap` (function already returns `Optional`) and `filter`.',
+      '- `orElse(x)` always evaluates `x`; `orElseGet(supplier)` only runs when empty.',
+      '- Avoid `get()`; use `orElseThrow(() -> new NotFound(id))` when absence is an error.',
+      '- Not for fields or parameters (not `Serializable`); return an empty list, not `Optional<List<T>>`.',
+    ],
+    quizSize: 5,
+  },
+]

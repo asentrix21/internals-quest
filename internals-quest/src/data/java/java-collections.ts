@@ -1,0 +1,66 @@
+import type { Level } from '../../types.ts'
+
+export const levels: Level[] = [
+  {
+    id: 'java-collections-tour',
+    track: 'java',
+    module: 'java-collections',
+    title: 'Collections tour: picking the right one',
+    blurb: 'Pick the right List, Set, Map or Deque and know what each call costs',
+    lesson: [
+      'Program to the interface (`List`, `Set`, `Map`, `Deque`) and choose the implementation once, at the `new`.',
+      '- `Map` is a separate root, not a `Collection`; reach its contents through `keySet()`, `values()` and `entrySet()`.',
+      '- Defaults: `ArrayList`, `HashMap`, `HashSet`, `ArrayDeque`. Add **Linked** for insertion order, **Tree** for sorted keys and ranges.',
+      '- `List.of` / `Set.of` / `Map.of` are immutable, reject `null` (even in `contains`), reject duplicates, and iterate in a deliberately random order.',
+      '- `Arrays.asList` is a fixed-size **view** over an array: `set` writes through, `add`/`remove` throw.',
+      '- `Collections.unmodifiableList` is a read-only view; `List.copyOf` is a snapshot.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'java-arraylist',
+    track: 'java',
+    module: 'java-collections',
+    title: 'ArrayList, iterators & ConcurrentModificationException',
+    blurb: 'Know what ArrayList costs and change a list safely while you loop over it',
+    lesson: [
+      '`ArrayList` is an `Object[]` plus a size. The first `add` allocates 10 slots, then it grows by **1.5×**, so `add` is amortised O(1).',
+      '- `get`/`set` are O(1); `add(i, x)`, `remove(i)` and `contains` are O(n).',
+      '- On a `List<Integer>`, `remove(1)` removes **index** 1. Use `remove(Integer.valueOf(1))` for the value.',
+      '- Structural changes bump `modCount`; iterators compare it to `expectedModCount` and throw `ConcurrentModificationException`. It is best effort, not a guarantee.',
+      '- Remove safely with `removeIf` (one O(n) pass) or `Iterator.remove()`.',
+      '- `subList` is a live view: great for `subList(a, b).clear()`, but it throws CME once the parent changes.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'java-deque',
+    track: 'java',
+    module: 'java-collections',
+    title: 'LinkedList vs ArrayDeque',
+    blurb: 'Use ArrayDeque for stacks and queues, and know the rare cases for LinkedList',
+    lesson: [
+      '`Deque` adds and removes at both ends in O(1): one interface for a **stack** and a **FIFO queue**.',
+      '- `ArrayDeque` is a circular array with `head` and `tail` indexes. Nothing shifts, and elements sit together in memory.',
+      '- `LinkedList` allocates a node (about 24 bytes) per element and chases pointers: more memory, more GC, worse cache use.',
+      '- Stack: `push`/`pop`/`peek` at the head. Queue: `offer` at the tail, `poll` at the head. Don’t mix them.',
+      '- `ArrayDeque` rejects `null`, because `poll()` returns `null` for "empty". `Stack` is legacy: synchronized and built on `Vector`.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'java-treemap',
+    track: 'java',
+    module: 'java-collections',
+    title: 'TreeMap, Comparable & Comparator',
+    blurb: 'Use sorted maps for ranges and floor/ceiling lookups, and write comparators that don’t lose data',
+    lesson: [
+      '`TreeMap` is a **red-black tree**: keys stay sorted and every operation is O(log n).',
+      '- Navigation: `floorKey` (≤), `lowerKey` (<), `ceilingKey` (≥), `higherKey` (>). `headMap`/`subMap`/`tailMap` are live range views.',
+      '- Keys are compared with `compareTo` or your `Comparator`; `equals` and `hashCode` are never called. Compare result 0 means **same key**.',
+      '- Build comparators with `Comparator.comparing(...).thenComparing(...)`; `reversed()` flips everything before it.',
+      '- Never write `(a, b) -> a - b`: it overflows. Use `Integer.compare` or `comparingInt`.',
+    ],
+    quizSize: 5,
+  },
+]

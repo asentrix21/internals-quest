@@ -1,0 +1,68 @@
+import type { Level } from '../../types.ts'
+
+export const levels: Level[] = [
+  {
+    id: 'ds-binary-search',
+    track: 'ds',
+    module: 'ds-search',
+    title: 'Binary search',
+    blurb: 'Halve the search space without off-by-one bugs',
+    lesson: [
+      'Each comparison rules out half of what is left, so a sorted million-item array takes about 20 steps.',
+      '- Keep the answer between `lo` and `hi`; each step moves one boundary past `mid`.',
+      '- Use `mid = lo + (hi - lo) / 2`; `(lo + hi) / 2` can overflow `int`.',
+      '- **Lower bound**: first index with `nums[i] >= target`. **Upper bound**: first with `nums[i] > target`.',
+      '- Rotated array: one half around `mid` is always sorted, so test the target against that half.',
+      '- A row-chained `m × n` matrix is a sorted array: index `k` is `matrix[k / n][k % n]`.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'ds-bs-answer',
+    track: 'ds',
+    module: 'ds-search',
+    title: 'Binary search on the answer',
+    blurb: 'Search the range of possible answers with a yes/no test',
+    lesson: [
+      'When you can’t search the input, binary search the **answer**: a speed, a capacity, a distance.',
+      '- You need a test `feasible(x)` that is **monotonic**: once true, true for every larger `x` (F F F T T T).',
+      '- Pick `lo` as the smallest possible answer and `hi` as one that surely works.',
+      '- `if (feasible(mid)) hi = mid; else lo = mid + 1;` finds the first true.',
+      '- For "largest that works", round `mid` up and use `lo = mid` / `hi = mid - 1`.',
+      '- Cost: O(log range) probes × the cost of one `feasible` call, usually O(n).',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'ds-sorting',
+    track: 'ds',
+    module: 'ds-search',
+    title: 'Sorting: merge, quick & TimSort',
+    blurb: 'How the big sorts work and what Java really uses',
+    lesson: [
+      '**Merge sort**: split, sort halves, merge. Always O(n log n), stable, O(n) extra space.',
+      '- **Quicksort**: partition around a pivot, recurse. In place and fast, not stable, O(n²) with bad pivots; a random pivot avoids it.',
+      '- `Arrays.sort(int[])` uses dual-pivot quicksort; `Arrays.sort(Object[])` and `List.sort` use **TimSort** (stable, O(n) on sorted input).',
+      '- Chain keys with `Comparator.comparingInt(...).thenComparing(...)`; `.reversed()` reverses the whole chain.',
+      '- Never compare with `a - b`; use `Integer.compare`.',
+      '- Sorting first (O(n log n)) often turns an O(n²) problem into one sweep: intervals, 3Sum, duplicates.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'ds-quickselect',
+    track: 'ds',
+    module: 'ds-search',
+    title: 'Quickselect',
+    blurb: 'Find the k-th largest in O(n) on average',
+    lesson: [
+      'Partition like quicksort, then recurse into **one** side only: n + n/2 + n/4 + … ≈ O(n) on average.',
+      '- After partition the pivot sits at its sorted index `p`. If `p == target` you are done; otherwise keep the side that holds `target`.',
+      '- k-th largest = index `n - k` in ascending order.',
+      '- Random pivot avoids the O(n²) worst case on sorted or crafted input.',
+      '- **Lomuto** (pivot at the end, one scan) is simple; **Hoare** (two pointers inward) swaps less and copes better with duplicates.',
+      '- A min-heap of size k is O(n log k): slower, but works on streams and leaves the input alone.',
+    ],
+    quizSize: 5,
+  },
+]

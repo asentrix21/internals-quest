@@ -1,0 +1,65 @@
+import type { Level } from '../../types.ts'
+
+export const levels: Level[] = [
+  {
+    id: 'ds-dp-1d',
+    track: 'ds',
+    module: 'ds-dp',
+    title: '1D DP',
+    blurb: 'Turn a repeating recursion into a one-pass table',
+    lesson: [
+      'DP is recursion that caches answers to overlapping subproblems. Name three things: **state**, **recurrence**, **base case**.',
+      '- Find the state by writing the brute-force recursion: the argument that changes (usually an index) is `dp[i]`.',
+      '- Top-down: recursion + memo. Bottom-up: fill `dp[0..n]` in order. Rolling: keep only the last one or two values for O(1) space.',
+      '- House Robber: `dp[i] = max(dp[i-1], dp[i-2] + nums[i])`. Coin Change: `dp[a] = min(dp[a-c] + 1)` over coins.',
+      '- Cost = number of states × work per state.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'ds-dp-2d',
+    track: 'ds',
+    module: 'ds-dp',
+    title: '2D DP & grids',
+    blurb: 'Fill a table over two indices, then shrink it to one row',
+    lesson: [
+      'A 2D DP state has two changing numbers: a grid cell `(r, c)`, two string prefixes `(i, j)`, or a substring `s[i..j]`.',
+      '- Two strings: size the table `(m + 1) × (n + 1)` so row 0 and column 0 mean "empty prefix".',
+      '- Fill order: every cell after the cells it reads. Up/left/diagonal → row by row. `dp[i + 1][j - 1]` → loop `i` downwards.',
+      '- If a row only reads the row above, keep one row: O(n) space. Save the old diagonal in a variable.',
+      '- Palindromic substrings: expand around `2n - 1` centres for O(n²) time and O(1) space.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'ds-knapsack',
+    track: 'ds',
+    module: 'ds-dp',
+    title: 'Knapsack',
+    blurb: 'Subset sums, coin counts, and which way the inner loop runs',
+    lesson: [
+      'Knapsack: pick items with sizes to hit a capacity. State = (items considered, capacity) → roll it to one array `dp[c]`.',
+      '- **0/1** (each item once): inner loop `c` **downwards**, so `dp[c - w]` is still the value without this item.',
+      '- **Unbounded** (reuse allowed): inner loop `c` **upwards**, so `dp[c - w]` may already include it.',
+      '- Coin Change II counts combinations: **coins outer**, amounts inner. Amounts outer counts permutations.',
+      '- Reductions: equal partition = subset sum to `total / 2`; Target Sum = subset count to `(total + target) / 2`.',
+      '- Time O(n · T) is pseudo-polynomial: it grows with the value of T.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'ds-subsequences',
+    track: 'ds',
+    module: 'ds-dp',
+    title: 'Subsequences: LIS & LCS',
+    blurb: 'Longest increasing, longest common, and prefix splits',
+    lesson: [
+      'A **subsequence** keeps order but can skip elements; a **substring** must be contiguous. That decides whether a mismatch resets to 0.',
+      '- LIS O(n²): `dp[i]` = longest increasing subsequence **ending at** i; answer is the max over all i.',
+      '- LIS O(n log n): `tails[k]` = smallest tail of any increasing run of length k + 1; binary search for the first tail `>= x` and replace.',
+      '- LCS: match → `dp[i-1][j-1] + 1`, else `max(dp[i-1][j], dp[i][j-1])`.',
+      '- Word Break: `dp[i]` = first i chars split into words; true if some `dp[j]` and `s[j..i)` is a word.',
+    ],
+    quizSize: 5,
+  },
+]

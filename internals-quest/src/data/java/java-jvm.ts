@@ -1,0 +1,66 @@
+import type { Level } from '../../types.ts'
+
+export const levels: Level[] = [
+  {
+    id: 'java-classloading',
+    track: 'java',
+    module: 'java-jvm',
+    title: 'Class loading',
+    blurb: 'Predict when static code runs and debug class-not-found errors',
+    lesson: [
+      'Classes are loaded lazily, in three phases: **loading** (read bytes), **linking** (verify, prepare statics with defaults, resolve) and **initialization** (run `<clinit>`).',
+      '- Initialization happens on first active use: `new`, a static method, a non-constant static field, `Class.forName`. Arrays, compile-time constants and `loadClass` don’t trigger it.',
+      '- **Parent delegation:** app loader → platform → bootstrap. Core classes always come from the bootstrap loader.',
+      '- A class is identified by name **plus** loader: the same `.class` from two loaders gives two different classes.',
+      '- `ClassNotFoundException`: lookup by name failed. `NoClassDefFoundError`: compiled code’s dependency can’t be defined, often after a failed static init.',
+      '- Redeploy leaks keep an old loader reachable and end in `OutOfMemoryError: Metaspace`.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'java-bytecode',
+    track: 'java',
+    module: 'java-jvm',
+    title: 'Bytecode & javap',
+    blurb: 'Read `javap -c` output and explain what your Java really compiles to',
+    lesson: [
+      'javac emits **bytecode** for a stack machine: each frame has local variable slots and an operand stack.',
+      '- In an instance method, slot 0 is `this`; parameters follow. `iload_1` pushes, `iadd` pops two and pushes one.',
+      '- Calls: `invokestatic`, `invokespecial` (constructors, `super`), `invokevirtual` (also private methods since JDK 11), `invokeinterface`, `invokedynamic` (lambdas, string `+`).',
+      '- `i = i++` stores the old value back; a string `switch` is a `hashCode()` switch plus `equals`.',
+      '- Hidden calls hide NPEs: unboxing calls `intValue()`, a string switch calls `hashCode()`.',
+      '- `javap -c -p` shows private and synthetic methods; `-v` adds the constant pool.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'java-jit',
+    track: 'java',
+    module: 'java-jvm',
+    title: 'The JIT & warm-up',
+    blurb: 'Explain why Java gets faster as it runs, and benchmark it honestly',
+    lesson: [
+      'The JVM interprets bytecode first, profiles it, then compiles hot methods: **tier 0** interpreter → **tier 3** C1 with profiling → **tier 4** C2.',
+      '- C2 speculates from the profile: **inlining**, type-guarded calls (mono/bimorphic), **escape analysis**, dead code elimination.',
+      '- When a bet fails (new subclass, “never taken” branch taken) the JVM **deoptimises** and recompiles.',
+      '- Microbenchmarks lie: warm-up, dead code and hoisting. Use **JMH** with forks and a `Blackhole`.',
+      '- Containers: JIT threads compete for CPU, so warm up before taking traffic. **CDS** and AOT caches cut startup.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'java-leaks',
+    track: 'java',
+    module: 'java-jvm',
+    title: 'Memory leaks & heap dumps',
+    blurb: 'Find what keeps memory alive and read a heap dump',
+    lesson: [
+      'A Java leak is an object that stays **reachable** after you stop needing it. The GC can’t help.',
+      '- Usual holders: static caches, listeners never removed, `ThreadLocal` on pool threads, keys without proper `equals`/`hashCode`.',
+      '- The OOM message names the region: `Java heap space`, `Metaspace`, `unable to create native thread`, direct buffer memory.',
+      '- Get evidence: `jcmd <pid> GC.class_histogram`, `jcmd <pid> GC.heap_dump`, and `-XX:+HeapDumpOnOutOfMemoryError`.',
+      '- In MAT, sort the **dominator tree** by **retained size**, then follow the path to GC roots.',
+    ],
+    quizSize: 5,
+  },
+]

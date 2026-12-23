@@ -1,0 +1,67 @@
+import type { Level } from '../../types.ts'
+
+export const levels: Level[] = [
+  {
+    id: 'ds-lfu',
+    track: 'ds',
+    module: 'ds-design',
+    title: 'LFU cache',
+    blurb: 'Evict the least frequently used key in O(1) with frequency buckets',
+    lesson: [
+      'LFU evicts the key with the fewest uses; ties go to the least recently used.',
+      '- Three maps: key → value, key → count, count → `LinkedHashSet` of keys (oldest first).',
+      '- A use moves the key from `buckets[f]` to the end of `buckets[f + 1]`.',
+      '- `minFreq`: `++` when its bucket empties during a use; `= 1` on every insert. No scanning.',
+      '- Victim = `buckets.get(minFreq).iterator().next()`. `get` and `put` are O(1).',
+      '- Trade-off: resists scans, but stale popular keys linger without aging (Caffeine uses W-TinyLFU).',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'ds-bloom',
+    track: 'ds',
+    module: 'ds-design',
+    title: 'Bloom filters',
+    blurb: 'Answer “seen it?” in a few bits per item, with no false negatives',
+    lesson: [
+      'A bit array of size `m` plus `k` hashes: **add** sets k bits, **query** checks them all.',
+      '- Any bit 0 → **definitely not** added. All bits 1 → **probably** added. No false negatives.',
+      '- Cannot delete (clearing bits breaks other items); a counting Bloom filter can.',
+      '- Sizing: about **9.6 bits per item** for 1% false positives, with `k ≈ (m/n)·ln 2 ≈ 7`.',
+      '- Double hashing `h1 + i·h2` replaces k independent hashes. Index with `Math.floorMod`.',
+      '- Used by LSM-tree databases to skip SSTables, by caches to skip one-hit wonders, by crawlers for seen URLs.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'ds-skip-list',
+    track: 'ds',
+    module: 'ds-design',
+    title: 'Skip lists',
+    blurb: 'Sorted linked lists with express lanes: expected O(log n) without rotations',
+    lesson: [
+      'A skip list is a sorted linked list plus higher levels that each hold a random subset of the level below.',
+      '- **Search**: from the top-left, move right while the next key is smaller, else drop a level.',
+      '- **Insert**: record the predecessor on each level, pick a height by coin flips (capped), splice in.',
+      '- About log₂ n levels, so operations are **expected O(log n)**; worst case O(n); about 2 pointers per node at p = 1/2.',
+      '- No rotations: inserts touch only neighbours, which suits lock-free code (`ConcurrentSkipListMap`).',
+      '- Redis sorted sets use a skip list (p = 1/4, spans for rank) plus a hash table.',
+    ],
+    quizSize: 5,
+  },
+  {
+    id: 'ds-ring-buffer',
+    track: 'ds',
+    module: 'ds-design',
+    title: 'Ring buffers',
+    blurb: 'Fixed-size queues with wrapping indices: O(1), no shifting, no allocation',
+    lesson: [
+      'A ring buffer is a fixed array used as a queue: `head` reads, `tail` writes, both wrap with `% capacity`.',
+      '- `head == tail` is ambiguous: keep a `size`, waste one slot, or use ever-growing `long` counters.',
+      '- Power-of-two capacity: `slot = seq & (capacity - 1)` replaces `%`.',
+      '- Java: `-1 % n` is `-1`, so step back with `(i - 1 + n) % n`.',
+      '- When full: reject, block (`ArrayBlockingQueue`), or overwrite the oldest (logs, metrics).',
+    ],
+    quizSize: 5,
+  },
+]
